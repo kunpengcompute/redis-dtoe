@@ -62,6 +62,14 @@ void libdtoe_prepare_close_done(int sockfd)
         TAILQ_REMOVE(&g_readable_event_head, conn, readable_event_node);
         conn->has_readable_event = 0;
     }
+    /* Return unconsumed receive buffers before reusing the connection object. */
+    if (conn->recv_desc.data_remain != 0 && conn->recv_desc.iov_origin.iov_base != NULL) {
+        struct knet_iovec iovs[1];
+        iovs[0] = conn->recv_desc.iov_origin;
+        knet_recv_mem_loopback(iovs, 1);
+    }
+    (void)memset_s(&conn->recv_desc, sizeof(conn->recv_desc), 0, sizeof(conn->recv_desc));
+    conn->recv_desc_num = 0;
     pthread_spin_lock(&(thread_info->connection.offload_lock));
     TAILQ_INSERT_TAIL(&thread_info->connection.free_conns, conn, free_node);
     pthread_spin_unlock(&(thread_info->connection.offload_lock));
@@ -244,6 +252,8 @@ int libdtoe_conn_init(libdtoe_thread_pool_s *thread_info, libdtoe_conn_s* libdto
 {
     libdtoe_conn->recv_status = DTOE_RECV_PREPARE;
     libdtoe_conn->recv_desc_num = 0;
+    /* Clear receive descriptor state when reusing a connection object. */
+    (void)memset_s(&libdtoe_conn->recv_desc, sizeof(libdtoe_conn->recv_desc), 0, sizeof(libdtoe_conn->recv_desc));
     libdtoe_conn->thread_pool_ptr = (void*) thread_info;
     libdtoe_conn->poll_mask = 0;
     return DTOE_SUCCESS;
