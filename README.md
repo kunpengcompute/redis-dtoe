@@ -24,8 +24,8 @@ redis-dtoe/
 ├── src/                                    # kbdtoe 实现源码
 │   ├── kbdtoe.c
 │   ├── kbdtoe_base.h
-│   ├── dtoe_mempool_mr.c
-│   ├── dtoe_mempool_mr.h
+│   ├── kbdtoe_mempool_mr.c
+│   ├── kbdtoe_mempool_mr.h
 │   ├── libdtoe_send.c
 │   ├── libdtoe_recv.c
 │   └── libdtoe_poll.c
